@@ -17,6 +17,7 @@
               "base": "dist/djjb-news-reader"
             },
             "index": "src/index.html",
+            "baseHref": "./",
             "polyfills": [
               "src/polyfills.ts"
             ],
@@ -26,7 +27,7 @@
               "src/favicon.ico",
               "src/assets",
               "src/manifest.webmanifest",
-              "src/icons"
+              "src/sw-custom.js"
             ],
             "styles": [
               "src/styles.css",

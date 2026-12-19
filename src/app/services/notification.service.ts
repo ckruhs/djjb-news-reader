@@ -22,7 +22,10 @@ export class NotificationService {
     // Listen for push messages
     this.swPush.messages.subscribe(message => {
       console.log('Received push message', message);
-      this.showLocalNotification(message);
+      // The Angular service worker already displays messages with a `notification` payload
+      if (!('notification' in message)) {
+        this.showLocalNotification(message);
+      }
     });
   }
 
@@ -133,8 +136,8 @@ export class NotificationService {
   private createNotification(feedTitle: string, entryTitle: string, entryUrl: string): void {
     const notificationOptions = {
       body: `New article in ${feedTitle}`,
-      icon: '/assets/icons/icon-192x192.png',
-      badge: '/assets/icons/icon-72x72.png',
+      icon: 'assets/icons/icon-192x192.png',
+      badge: 'assets/icons/icon-72x72.png',
       data: {
         url: entryUrl
       }
@@ -154,8 +157,8 @@ export class NotificationService {
     const title = data.title || 'New Feed Entry';
     const options = {
       body: data.body || 'There is new content available',
-      icon: data.icon || '/assets/icons/icon-192x192.png',
-      badge: data.badge || '/assets/icons/icon-72x72.png',
+      icon: data.icon || 'assets/icons/icon-192x192.png',
+      badge: data.badge || 'assets/icons/icon-72x72.png',
       data: data
     };
 
