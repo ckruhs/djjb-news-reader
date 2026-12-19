@@ -1,4 +1,5 @@
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import type { Mock, MockedObject } from 'vitest';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { SpinnerComponent } from './spinner/spinner.component';
 import { ThumbnailPipe } from './pipes/thumbnail.pipe';
@@ -15,6 +16,7 @@ import { AppComponent } from './app.component';
 import { SwPush } from '@angular/service-worker';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { NotificationService } from './services/notification.service';
+import { OfflineStorageService } from './services/offline-storage.service';
 
 // Mock SwPush dependency with proper observable implementation
 
@@ -22,8 +24,8 @@ describe('AppComponent', () => {
   let component: AppComponent;
   let fixture: ComponentFixture<AppComponent>;
   let feedService: FeedService;
-  let feedServiceSpy: jasmine.Spy;
-  let notificationService: jasmine.SpyObj<NotificationService>;
+  let feedServiceSpy: Mock;
+  let notificationService: MockedObject<NotificationService>;
 
   const mockFeed: Feed = {
     rss: {
@@ -56,51 +58,58 @@ describe('AppComponent', () => {
 
   beforeEach(async () => {
     // Create a mock for NotificationService
-    notificationService = jasmine.createSpyObj('NotificationService', [
-      'showNewFeedEntryNotification', 
-      'getNotificationClicks'
-    ]);
-    notificationService.getNotificationClicks.and.returnValue(of({ notification: { data: { url: 'https://test.com' } } }));
+    notificationService = {
+      showNewFeedEntryNotification: vi.fn().mockName("NotificationService.showNewFeedEntryNotification"),
+      getNotificationClicks: vi.fn().mockName("NotificationService.getNotificationClicks")
+    } as unknown as MockedObject<NotificationService>;
+    notificationService.getNotificationClicks.mockReturnValue(of({ notification: { data: { url: 'https://test.com' } } }));
 
     await TestBed.configureTestingModule({
       declarations: [],
       imports: [
-        RouterTestingModule, 
-        BrowserModule, 
-        MatToolbarModule, 
-        MatExpansionModule, 
-        MatTabsModule, 
-        BrowserAnimationsModule, 
-        AppComponent, 
-        SpinnerComponent, 
+        RouterTestingModule,
+        BrowserModule,
+        MatToolbarModule,
+        MatExpansionModule,
+        MatTabsModule,
+        BrowserAnimationsModule,
+        AppComponent,
+        SpinnerComponent,
         ThumbnailPipe
       ],
       providers: [
         { provide: FeedService, useClass: MockFeedService },
         { provide: NotificationService, useValue: notificationService },
+        { provide: OfflineStorageService, useValue: {} }, // needs IndexedDB, which jsdom does not have
         provideHttpClient(withXhr(), withInterceptorsFromDi()),
-        { 
-          provide: SwPush, 
+        {
+          provide: SwPush,
           useValue: {
-            messages: of({ message: 'Test push message' }),
-            subscription: jasmine.createSpy('subscription'),
-            requestSubscription: jasmine.createSpy('requestSubscription')
-          } 
+            messages: of({ notification: { title: 'Test push message' } }),
+            subscription: vi.fn().mockName('subscription'),
+            requestSubscription: vi.fn().mockName('requestSubscription')
+          }
         }
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA] // Add this to handle unknown elements
     }).compileComponents();
 
     feedService = TestBed.inject(FeedService);
-    feedServiceSpy = spyOn(feedService, 'getFeedContent').and.returnValue(of(mockFeed));
+    feedServiceSpy = vi.spyOn(feedService, 'getFeedContent').mockReturnValue(of(mockFeed));
     // Don't forget to mock other needed methods
-    spyOn(feedService, 'startFeedMonitoring').and.stub();
+    vi.spyOn(feedService, 'startFeedMonitoring').mockImplementation(() => {
+    });
   });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(AppComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 
   it('should create the app', () => {
@@ -111,51 +120,55 @@ describe('AppComponent', () => {
     expect(feedServiceSpy).toHaveBeenCalled();
   });
 
-  it('should update feeds array when refreshFeed is called', fakeAsync(() => {
+  it('should update feeds array when refreshFeed is called', () => {
+    vi.useFakeTimers();
     component.refreshFeed();
-    tick(500); // Account for the delay(500) in the component
-    
+    vi.advanceTimersByTime(500); // Account for the delay(500) in the component
+
     expect(component.feeds.length).toBe(1);
     expect(component.feeds[0].title).toBe('Lehrgang Bodenkampf');
     expect(component.title).toBe('Aktuelles vom DJJB');
-  }));
+  });
 
-  it('should handle feed error gracefully', fakeAsync(() => {
-    const consoleErrorSpy = spyOn(console, 'error');
-    feedServiceSpy.and.returnValue(throwError(() => new Error('Feed error')));
-    
+  it('should handle feed error gracefully', () => {
+    vi.useFakeTimers();
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockReturnValue(undefined);
+    feedServiceSpy.mockReturnValue(throwError(() => new Error('Feed error')));
+
     component.refreshFeed();
-    tick(500);
-    
+    vi.advanceTimersByTime(500);
+
     expect(consoleErrorSpy).toHaveBeenCalled();
     expect(component.feeds.length).toBe(0);
-  }));
+  });
 
   it('should load AddToHomeScreen script in AfterViewInit', () => {
-    const rendererSpy = spyOn(component['renderer'], 'createElement').and.callThrough();
-    const appendChildSpy = spyOn(component['renderer'], 'appendChild').and.callThrough();
-    
+    const rendererSpy = vi.spyOn(component['renderer'], 'createElement');
+    const appendChildSpy = vi.spyOn(component['renderer'], 'appendChild');
+
     component.ngAfterViewInit();
-    
+
     expect(rendererSpy).toHaveBeenCalledWith('script');
     expect(appendChildSpy).toHaveBeenCalled();
   });
 
   it('should handle script loading errors gracefully', () => {
-    spyOn(component['renderer'], 'createElement').and.throwError('Script error');
-    spyOn(console, 'error').and.callThrough();
-    
+    vi.spyOn(component['renderer'], 'createElement').mockImplementation(() => {
+      throw new Error('Script error');
+    });
+    vi.spyOn(console, 'error');
+
     component.ngAfterViewInit();
-    
+
     expect(console.error).toHaveBeenCalled();
   });
 
   it('should open link in new window', () => {
-    const windowSpy = spyOn(window, 'open');
+    const windowSpy = vi.spyOn(window, 'open').mockReturnValue(null);
     const mockFeedItem = mockFeed.rss.channel.item[0];
-    
+
     component.openLinkInBrowser(mockFeedItem);
-    
+
     expect(windowSpy).toHaveBeenCalledWith(mockFeedItem.link, '_blank');
   });
 });

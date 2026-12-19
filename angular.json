@@ -68,6 +68,11 @@
                 }
               ],
               "serviceWorker": "ngsw-config.json"
+            },
+            "testing": {
+              "aot": false,
+              "optimization": false,
+              "extractLicenses": false
             }
           }
         },
@@ -89,25 +94,19 @@
           }
         },
         "test": {
-          "builder": "@angular/build:karma",
+          "builder": "@angular/build:unit-test",
           "options": {
-            "main": "src/test.ts",
-            "polyfills": [
-              "src/polyfills.ts"
-            ],
             "tsConfig": "tsconfig.spec.json",
-            "karmaConfig": "karma.conf.js",
-            "assets": [
-              "src/favicon.ico",
-              "src/assets",
-              "src/manifest.webmanifest",
-              "src/icons"
+            "reporters": [
+              "default"
             ],
-            "styles": [
-              "src/styles.css",
-              "src/theme.scss"
+            "coverageReporters": [
+              "html",
+              "lcovonly",
+              "text-summary"
             ],
-            "scripts": []
+            "buildTarget": ":build:testing",
+            "runner": "vitest"
           }
         },
         "lint": {

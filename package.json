@@ -45,19 +45,15 @@
     "@types/jasminewd2": "^2.0.10",
     "@types/node": "^24.19.5",
     "@types/xml2js": "^0.4.14",
+    "@vitest/coverage-v8": "^5.1.2",
     "angular-eslint": "^22.8.0",
     "eslint": "^10.17.0",
-    "istanbul-lib-instrument": "^6.0.3",
-    "jasmine-core": "~6.3.0",
     "jasmine-spec-reporter": "~7.0.0",
-    "karma": "^6.4.4",
-    "karma-chrome-launcher": "~3.2.0",
-    "karma-coverage": "^2.2.1",
-    "karma-jasmine": "^5.1.0",
-    "karma-jasmine-html-reporter": "^2.3.0",
+    "jsdom": "^31.3.0",
     "ts-node": "^10.9.2",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.76.0"
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.0.0"
   },
   "engines": {
     "node": "^22.22.3 || ^24.15.0 || >=26.15.1"
