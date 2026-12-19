@@ -10,10 +10,11 @@
 - Push subscriptions are no longer lost on page load, and push messages are no longer shown twice while the app is open
 
 ### Changed
-- Upgraded to Angular 22, TypeScript 6, Firebase 13 and ESLint 10 (Node.js 22.22.3+, 24.15+ or 26.15.1+ required)
+- Upgraded to Angular 22, TypeScript 6 and ESLint 10 (Node.js 22.22.3+, 24.15+ or 26.15.1+ required)
 - Switched from `@angular-devkit/build-angular` to `@angular/build`
 - Replaced Karma and Jasmine with Vitest for unit tests
 - Article images and "Vollständigen Artikel lesen..." are now real links that work with the keyboard
 - Removed the unusable Protractor e2e tests
+- Removed the unused Firebase packages and configuration
 - Updated feed service to be more robust with various XML formats
 - Modernized build command to use `--configuration production` instead of deprecated `--prod` flag
