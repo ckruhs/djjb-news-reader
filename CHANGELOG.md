@@ -2,10 +2,9 @@
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-19
+
 ### Fixed
-- Fixed XML feed handling to properly handle feeds without XML declarations
-- Updated production build configuration to use "." as base href instead of "/"
-- Improved error handling in feed service for XML parsing
 - The app and the last loaded feed are now available offline: `sw-custom.js` is part of the build and includes the Angular service worker
 - Push subscriptions are no longer lost on page load, and push messages are no longer shown twice while the app is open
 
@@ -16,5 +15,14 @@
 - Article images and "Vollständigen Artikel lesen..." are now real links that work with the keyboard
 - Removed the unusable Protractor e2e tests
 - Removed the unused Firebase packages and configuration
+
+## [1.4] - 2026-01-10
+
+### Fixed
+- Fixed XML feed handling to properly handle feeds without XML declarations
+- Updated production build configuration to use "." as base href instead of "/"
+- Improved error handling in feed service for XML parsing
+
+### Changed
 - Updated feed service to be more robust with various XML formats
 - Modernized build command to use `--configuration production` instead of deprecated `--prod` flag
