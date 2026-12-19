@@ -3,7 +3,6 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { FeedService } from './feed.service';
 import { CacheService } from './cache.service';
 import { OfflineStorageService } from './offline-storage.service';
-import { Feed } from '../api/feed';
 import { firstValueFrom } from 'rxjs';
 import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 
@@ -72,7 +71,7 @@ describe('FeedService', () => {
   });
 
   it('should report missing offline data when the request fails and nothing is cached', async () => {
-    let error: any;
+    let error: Error | undefined;
 
     try {
       const feedPromise = firstValueFrom(service.getFeedContent(testUrl));
@@ -81,7 +80,7 @@ describe('FeedService', () => {
       await feedPromise;
     }
     catch (e) {
-      error = e;
+      error = e as Error;
     }
 
     expect(error?.message).toBe('No cached feed data available and device is offline');
@@ -89,7 +88,7 @@ describe('FeedService', () => {
 
   it('should report missing offline data when the XML is invalid and nothing is cached', async () => {
     const invalidXml = 'invalid xml content';
-    let error: any;
+    let error: Error | undefined;
 
     try {
       const feedPromise = firstValueFrom(service.getFeedContent(testUrl));
@@ -98,7 +97,7 @@ describe('FeedService', () => {
       await feedPromise;
     }
     catch (e) {
-      error = e;
+      error = e as Error;
     }
 
     expect(error?.message).toBe('No cached feed data available and device is offline');

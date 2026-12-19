@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
 import { NotificationService } from '../services/notification.service';
 import { Subscription } from 'rxjs';
 import { take } from 'rxjs';
@@ -18,14 +18,14 @@ import { MatButtonModule } from '@angular/material/button';
 ]
 })
 export class NotificationControlComponent implements OnInit, OnDestroy {
+  private notificationService = inject(NotificationService);
+
   isSubscribed = false;
   isPushSupported = false;
   loading = false;
   buttonText = 'Enable Notifications';
   
   private subscription: Subscription | null = null;
-
-  constructor(private notificationService: NotificationService) { }
 
   ngOnInit(): void {
     // Check if push is supported in this browser

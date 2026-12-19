@@ -1,4 +1,5 @@
 import { Pipe, PipeTransform } from '@angular/core';
+import { FeedEntry } from '../api/feed-entry';
 
 /**
  * Extracts the thumbnail from content:encoded node or direct HTML content
@@ -9,7 +10,7 @@ import { Pipe, PipeTransform } from '@angular/core';
 })
 export class ThumbnailPipe implements PipeTransform {
 
-  transform(value: any): string | null {
+  transform(value: FeedEntry | string | null | undefined): string | null {
     if (!value) {
       return null;
     }

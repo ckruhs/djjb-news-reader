@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { Feed } from '../api/feed';
-import { FeedEntry } from '../api/feed-entry';
 
 /**
  * A service that manages in-memory cache for offline data access

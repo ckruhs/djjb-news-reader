@@ -62,7 +62,7 @@ describe('AppComponent', () => {
       showNewFeedEntryNotification: vi.fn().mockName("NotificationService.showNewFeedEntryNotification"),
       getNotificationClicks: vi.fn().mockName("NotificationService.getNotificationClicks")
     } as unknown as MockedObject<NotificationService>;
-    notificationService.getNotificationClicks.mockReturnValue(of({ notification: { data: { url: 'https://test.com' } } }));
+    notificationService.getNotificationClicks.mockReturnValue(of({ action: '', notification: { title: 'Test', data: { url: 'https://test.com' } } }));
 
     await TestBed.configureTestingModule({
       declarations: [],
@@ -163,13 +163,18 @@ describe('AppComponent', () => {
     expect(console.error).toHaveBeenCalled();
   });
 
-  it('should open link in new window', () => {
-    const windowSpy = vi.spyOn(window, 'open').mockReturnValue(null);
-    const mockFeedItem = mockFeed.rss.channel.item[0];
+  it('should link articles to their page in a new tab', () => {
+    vi.useFakeTimers();
+    component.refreshFeed();
+    vi.advanceTimersByTime(500);
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
 
-    component.openLinkInBrowser(mockFeedItem);
+    const article = mockFeed.rss.channel.item[0];
+    const link: HTMLAnchorElement = fixture.nativeElement.querySelector('a.article-link');
 
-    expect(windowSpy).toHaveBeenCalledWith(mockFeedItem.link, '_blank');
+    expect(link.href).toBe(article.link);
+    expect(link.target).toBe('_blank');
   });
 });
 
