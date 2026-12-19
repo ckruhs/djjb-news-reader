@@ -32,7 +32,8 @@ import { NotificationControlComponent } from './notification-control/notificatio
     MatExpansionModule,
     MatButtonModule,
     MatIconModule,
-    ServiceWorkerModule.register('./ngsw-worker.js', {
+    // sw-custom.js includes the Angular service worker
+    ServiceWorkerModule.register('./sw-custom.js', {
       enabled: environment.production,
       // Set to true to support deployments to subfolders
       registrationStrategy: 'registerWithDelay:1000'

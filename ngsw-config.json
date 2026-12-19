@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/@angular/service-worker/config/schema.json",
-  "index": "./index.html",
+  "index": "/index.html",
   "assetGroups": [
     {
       "name": "app",
@@ -8,11 +8,12 @@
       "updateMode": "prefetch",
       "resources": {
         "files": [
-          "./favicon.ico",
-          "./index.html",
-          "./manifest.webmanifest",
-          "./*.css",
-          "./*.js"
+          "/favicon.ico",
+          "/index.html",
+          "/manifest.webmanifest",
+          "/*.css",
+          "/*.js",
+          "!/sw-custom.js"
         ],
         "urls": [
           "https://www.djjb.de/images/logo.png"
@@ -25,9 +26,9 @@
       "updateMode": "prefetch",
       "resources": {
         "files": [
-          "./assets/**",
-          "./images/**",
-          "./*.(eot|svg|cur|jpg|png|webp|gif|otf|ttf|woff|woff2|ani)"
+          "/assets/**",
+          "/images/**",
+          "/*.(eot|svg|cur|jpg|png|webp|gif|otf|ttf|woff|woff2|ani)"
         ]
       }
     }
