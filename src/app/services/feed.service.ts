@@ -120,8 +120,8 @@ export class FeedService {
     this.logger.info(`Getting offline content for: ${url}`);
     
     // First try in-memory cache (fastest)
-    if (this.cacheService.hasCachedFeed(url)) {
-      const cachedFeed = this.cacheService.getCachedFeed(url);
+    const cachedFeed = this.cacheService.getCachedFeed(url);
+    if (cachedFeed) {
       this.logger.info(`Returning data from in-memory cache for: ${url}`);
       return of(cachedFeed);
     }

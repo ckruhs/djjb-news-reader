@@ -8,5 +8,7 @@
 - Improved error handling in feed service for XML parsing
 
 ### Changed
+- Upgraded to Angular 22, TypeScript 6, Firebase 13 and ESLint 10 (Node.js 22.22.3+, 24.15+ or 26.15.1+ required)
+- Switched from `@angular-devkit/build-angular` to `@angular/build`
 - Updated feed service to be more robust with various XML formats
 - Modernized build command to use `--configuration production` instead of deprecated `--prod` flag

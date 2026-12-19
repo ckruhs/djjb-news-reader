@@ -1,4 +1,4 @@
-import { Component, OnInit, AfterViewInit, ElementRef, ViewEncapsulation, Renderer2, ViewChild, OnDestroy } from '@angular/core';
+import { Component, OnInit, AfterViewInit, ElementRef, ViewEncapsulation, Renderer2, ViewChild, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { delay } from 'rxjs';
 import { FeedService } from './services/feed.service';
 import { NotificationService } from './services/notification.service';
@@ -24,6 +24,7 @@ import { LoggerService } from './services/logger.service';
               '../assets/addtohomescreen.css'],
   encapsulation: ViewEncapsulation.None,
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     CommonModule,
     MatToolbarModule,
@@ -36,7 +37,7 @@ import { LoggerService } from './services/logger.service';
 })
 export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   feedLocation = environment.feedLocation;
-  title: string;
+  title!: string;
   feeds: Array<FeedEntry> = [];
   isLoading = true;
   isOffline = false;
@@ -48,7 +49,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   
   private subscriptions: Subscription[] = [];
   
-  @ViewChild('lghost') lghost: ElementRef;
+  @ViewChild('lghost') lghost!: ElementRef;
   
   constructor(
     private feedService: FeedService,

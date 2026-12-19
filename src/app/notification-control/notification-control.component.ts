@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { NotificationService } from '../services/notification.service';
 import { Subscription } from 'rxjs';
 import { take } from 'rxjs';
@@ -11,6 +11,7 @@ import { MatButtonModule } from '@angular/material/button';
   templateUrl: './notification-control.component.html',
   styleUrls: ['./notification-control.component.css'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     MatIconModule,
     MatButtonModule

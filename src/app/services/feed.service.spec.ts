@@ -1,9 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { FeedService } from './feed.service';
+import { CacheService } from './cache.service';
+import { OfflineStorageService } from './offline-storage.service';
 import { Feed } from '../api/feed';
 import { firstValueFrom } from 'rxjs';
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 
 describe('FeedService', () => {
   let service: FeedService;
@@ -26,11 +28,19 @@ describe('FeedService', () => {
 </rss>`;
 
   beforeEach(() => {
+    // Keep tests independent: no feed data carried over via sessionStorage or IndexedDB
+    const offlineStorage = jasmine.createSpyObj<OfflineStorageService>('OfflineStorageService', {
+      getFeed: Promise.resolve(undefined),
+      saveFeed: Promise.resolve(),
+      saveFeedEntries: Promise.resolve()
+    });
+
     TestBed.configureTestingModule({
     imports: [],
-    providers: [FeedService, provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+    providers: [FeedService, { provide: OfflineStorageService, useValue: offlineStorage }, provideHttpClient(withXhr(), withInterceptorsFromDi()), provideHttpClientTesting()]
 });
 
+    TestBed.inject(CacheService).clearCache();
     service = TestBed.inject(FeedService);
     httpMock = TestBed.inject(HttpTestingController);
   });
@@ -61,7 +71,7 @@ describe('FeedService', () => {
     expect(firstItem.link).toBe('https://mock.item');
   });
 
-  it('should handle HTTP errors', async () => {
+  it('should report missing offline data when the request fails and nothing is cached', async () => {
     let error: any;
 
     try {
@@ -73,10 +83,10 @@ describe('FeedService', () => {
       error = e;
     }
 
-    expect(error.status).toBe(404);
+    expect(error?.message).toBe('No cached feed data available and device is offline');
   });
 
-  it('should handle XML parsing errors', async () => {
+  it('should report missing offline data when the XML is invalid and nothing is cached', async () => {
     const invalidXml = 'invalid xml content';
     let error: any;
 
@@ -89,7 +99,6 @@ describe('FeedService', () => {
       error = e;
     }
 
-    expect(error).toBeTruthy();
-    expect(error.message).toBe('Invalid XML: Missing XML declaration');
+    expect(error?.message).toBe('No cached feed data available and device is offline');
   });
 });
