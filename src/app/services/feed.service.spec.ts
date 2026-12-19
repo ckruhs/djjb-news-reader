@@ -29,16 +29,16 @@ describe('FeedService', () => {
 
   beforeEach(() => {
     // Keep tests independent: no feed data carried over via sessionStorage or IndexedDB
-    const offlineStorage = jasmine.createSpyObj<OfflineStorageService>('OfflineStorageService', {
-      getFeed: Promise.resolve(undefined),
-      saveFeed: Promise.resolve(),
-      saveFeedEntries: Promise.resolve()
-    });
+    const offlineStorage = {
+      getFeed: vi.fn().mockName("OfflineStorageService.getFeed").mockReturnValue(Promise.resolve(undefined)),
+      saveFeed: vi.fn().mockName("OfflineStorageService.saveFeed").mockReturnValue(Promise.resolve()),
+      saveFeedEntries: vi.fn().mockName("OfflineStorageService.saveFeedEntries").mockReturnValue(Promise.resolve())
+    };
 
     TestBed.configureTestingModule({
-    imports: [],
-    providers: [FeedService, { provide: OfflineStorageService, useValue: offlineStorage }, provideHttpClient(withXhr(), withInterceptorsFromDi()), provideHttpClientTesting()]
-});
+      imports: [],
+      providers: [FeedService, { provide: OfflineStorageService, useValue: offlineStorage }, provideHttpClient(withXhr(), withInterceptorsFromDi()), provideHttpClientTesting()]
+    });
 
     TestBed.inject(CacheService).clearCache();
     service = TestBed.inject(FeedService);
@@ -64,8 +64,8 @@ describe('FeedService', () => {
     expect(feed.rss.channel.title).toBe('Mock Feed');
     expect(feed.rss.channel.description).toBe('Mock Description');
     expect(feed.rss.channel.link).toBe('https://mock.feed');
-    
-    expect(Array.isArray(feed.rss.channel.item)).toBeTrue();
+
+    expect(Array.isArray(feed.rss.channel.item)).toBe(true);
     const firstItem = feed.rss.channel.item[0];
     expect(firstItem.title).toBe('Mock Item');
     expect(firstItem.link).toBe('https://mock.item');
@@ -79,7 +79,8 @@ describe('FeedService', () => {
       const req = httpMock.expectOne(testUrl);
       req.flush('Not Found', { status: 404, statusText: 'Not Found' });
       await feedPromise;
-    } catch (e) {
+    }
+    catch (e) {
       error = e;
     }
 
@@ -95,7 +96,8 @@ describe('FeedService', () => {
       const req = httpMock.expectOne(testUrl);
       req.flush(invalidXml);
       await feedPromise;
-    } catch (e) {
+    }
+    catch (e) {
       error = e;
     }
 

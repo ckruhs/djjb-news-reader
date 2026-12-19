@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SwPush } from '@angular/service-worker';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { of } from 'rxjs';
-import { MatIconModule } from '@angular/material/icon'; 
+import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
@@ -16,7 +16,7 @@ describe('NotificationControlComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
-        HttpClientTestingModule, 
+        HttpClientTestingModule,
         MatIconModule,
         MatButtonModule,
         CommonModule,
@@ -25,15 +25,15 @@ describe('NotificationControlComponent', () => {
       // Mock SwPush dependency
       providers: [
         { provide: SwPush, useValue: {
-          messages: of({ message: 'Test push message' }),
-          subscription: jasmine.createSpy('subscription'),
-          requestSubscription: jasmine.createSpy('requestSubscription')
-        }}
+            messages: of({ notification: { title: 'Test push message' } }),
+            subscription: vi.fn().mockName('subscription'),
+            requestSubscription: vi.fn().mockName('requestSubscription')
+          } }
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA]
     })
-    .compileComponents();
-    
+      .compileComponents();
+
     fixture = TestBed.createComponent(NotificationControlComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
