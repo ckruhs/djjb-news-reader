@@ -13,7 +13,7 @@ interface OfflineQueue {
   providedIn: 'root'
 })
 export class OfflineStorageService {
-  private dbPromise: Promise<IDBPDatabase>;
+  private dbPromise!: Promise<IDBPDatabase>;
   private readonly DB_NAME = 'djjb-news-reader-db';
   private readonly DB_VERSION = 2; // Increased version to trigger database upgrade
   private readonly FEEDS_STORE = 'feeds';

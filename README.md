@@ -26,7 +26,7 @@ You need to set up your development environment first. See [Angular Getting Star
 Install [Node.js® and npm](https://nodejs.org/en/download/) if they are not already on your machine.
 
 ```
-Verify that you are running at least Node.js version 10.x or greater and npm version 6.x or greater by running node -v and npm -v in a terminal/console window. Older versions produce errors, but newer versions are fine.
+Verify that you are running Node.js 24.15 or greater (22.22.3 or greater on version 22, 26.15.1 or greater on version 26) and npm version 8.x or greater by running node -v and npm -v in a terminal/console window. Older versions produce errors, but newer versions are fine.
 ```
 
 Then install the Angular CLI globally:
