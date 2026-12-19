@@ -1,7 +1,7 @@
 <div class="app-container">
   <mat-toolbar color="primary" style="padding: 5px 10px; min-height: 48px;">
-    <a href="https://www.djjb.de" target="blank">
-      <img src="https://www.djjb.de/images/logo.png" style="padding-top: 9px; width: 345px;"/>
+    <a href="https://www.djjb.de" target="_blank" rel="noopener">
+      <img src="https://www.djjb.de/images/logo.png" alt="Deutscher Jiu Jitsu Bund" style="padding-top: 9px; width: 345px;"/>
     </a>
     <span class="toolbar-spacer"></span>
     @if (isOffline) {
@@ -42,10 +42,10 @@
                 <mat-expansion-panel-header>
                   <span style="font-size: smaller"> {{feed.title | slice:0:85}}</span>
                 </mat-expansion-panel-header>
-                <img (click)="openLinkInBrowser(feed)" width="100%" src="{{feed | thumbnail}}" alt="..."><br>
+                <a [href]="feed.link" target="_blank" rel="noopener"><img width="100%" src="{{feed | thumbnail}}" [alt]="feed.title"></a><br>
                 {{feed.description | slice:0:1000}}...
                 <mat-action-row>
-                  <span style="cursor: pointer" (click)="openLinkInBrowser(feed)">Vollständigen Artikel lesen...</span>
+                  <a class="article-link" [href]="feed.link" target="_blank" rel="noopener">Vollständigen Artikel lesen...</a>
                 </mat-action-row>
               </mat-expansion-panel>
             }

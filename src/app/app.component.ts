@@ -1,4 +1,4 @@
-import { Component, OnInit, AfterViewInit, ElementRef, ViewEncapsulation, Renderer2, ViewChild, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, AfterViewInit, ElementRef, ViewEncapsulation, Renderer2, ViewChild, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
 import { delay } from 'rxjs';
 import { FeedService } from './services/feed.service';
 import { NotificationService } from './services/notification.service';
@@ -36,6 +36,15 @@ import { LoggerService } from './services/logger.service';
   ]
 })
 export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
+  private feedService = inject(FeedService);
+  private notificationService = inject(NotificationService);
+  private elementRef = inject(ElementRef);
+  private renderer = inject(Renderer2);
+  private networkStatus = inject(NetworkStatusService);
+  private offlineStorage = inject(OfflineStorageService);
+  private cacheService = inject(CacheService);
+  private logger = inject(LoggerService);
+
   feedLocation = environment.feedLocation;
   title!: string;
   feeds: Array<FeedEntry> = [];
@@ -51,16 +60,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   
   @ViewChild('lghost') lghost!: ElementRef;
   
-  constructor(
-    private feedService: FeedService,
-    private notificationService: NotificationService,
-    private elementRef: ElementRef,
-    private renderer: Renderer2,
-    private networkStatus: NetworkStatusService,
-    private offlineStorage: OfflineStorageService,
-    private cacheService: CacheService,
-    private logger: LoggerService
-  ) {
+  constructor() {
     // Get last update time from localStorage if available
     this.lastUpdateTime = localStorage.getItem('lastFeedUpdate');
     
@@ -295,9 +295,5 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
           this.debugLogs = this.logger.getAllLogs();
         }
       });
-  }
-
-  openLinkInBrowser(feed: any) {
-    window.open(feed.link, '_blank');
   }
 }

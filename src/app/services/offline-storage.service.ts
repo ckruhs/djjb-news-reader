@@ -5,7 +5,7 @@ import { Feed } from '../api/feed';
 
 interface OfflineQueue {
   type: 'notification' | 'feedFetch';
-  data: any;
+  data: unknown;
   timestamp: number;
 }
 
@@ -26,7 +26,7 @@ export class OfflineStorageService {
 
   private async initDatabase(): Promise<void> {
     this.dbPromise = openDB(this.DB_NAME, this.DB_VERSION, {
-      upgrade(db, oldVersion, newVersion, transaction) {
+      upgrade(db, oldVersion) {
         // Handle database version upgrades
         if (oldVersion < 1) {
           // Create initial stores if this is a new database
@@ -110,7 +110,7 @@ export class OfflineStorageService {
   /**
    * Add an item to the offline queue
    */
-  async addToOfflineQueue(type: 'notification' | 'feedFetch', data: any): Promise<void> {
+  async addToOfflineQueue(type: 'notification' | 'feedFetch', data: unknown): Promise<void> {
     const db = await this.dbPromise;
     await db.add(this.QUEUE_STORE, {
       type,

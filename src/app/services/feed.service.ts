@@ -1,7 +1,7 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable, throwError, from, BehaviorSubject, of } from 'rxjs';
-import { map, catchError, switchMap, tap, timeout } from 'rxjs';
+import { catchError, switchMap, tap, timeout } from 'rxjs';
 import * as xml2js from 'xml2js';
 import { Feed } from '../api/feed';
 import { environment } from '../../environments/environment';
@@ -10,20 +10,26 @@ import { OfflineStorageService } from './offline-storage.service';
 import { CacheService } from './cache.service';
 import { LoggerService } from './logger.service';
 
+/** Feed as returned by xml2js, before processResult() normalizes it */
+type ParsedEntry = Record<string, unknown> & { pubDate?: string | Date };
+interface ParsedFeed {
+  rss?: { channel?: { item?: ParsedEntry | ParsedEntry[] } };
+}
+
 @Injectable({
   providedIn: 'root'
 })
 export class FeedService {
+  private http = inject(HttpClient);
+  private networkStatus = inject(NetworkStatusService);
+  private offlineStorage = inject(OfflineStorageService);
+  private cacheService = inject(CacheService);
+  private logger = inject(LoggerService);
+
   private lastFeedEntries = new Map<string, Set<string>>();
   private newEntriesSubject = new BehaviorSubject<{url: string, guid: string, title: string}[]>([]);
   
-  constructor(
-    private http: HttpClient,
-    private networkStatus: NetworkStatusService,
-    private offlineStorage: OfflineStorageService,
-    private cacheService: CacheService,
-    private logger: LoggerService
-  ) { 
+  constructor() { 
     this.logger.info('FeedService initialized');
     
     // Pre-cache the feed on startup if online
@@ -197,7 +203,7 @@ export class FeedService {
     urls.forEach(url => {
       // Initial load to set up the reference entries
       this.getFeedContent(url).subscribe({
-        next: feed => this.logger.info('Initial feed loaded successfully'),
+        next: () => this.logger.info('Initial feed loaded successfully'),
         error: err => this.logger.error(`Error loading initial feed: ${err.message || 'Unknown error'}`)
       });
       
@@ -283,13 +289,13 @@ export class FeedService {
       });
       
       return new Promise((resolve, reject) => {
-        parser.parseString(xmlContent, (err: any, result: any) => {
+        parser.parseString(xmlContent, (err: Error | null, result: ParsedFeed) => {
           if (err) {
             console.error('XML parsing error:', err);
             reject(err);
           } else {
             this.processResult(result);
-            resolve(result as Feed);
+            resolve(result as unknown as Feed);
           }
         });
       });
@@ -314,19 +320,19 @@ export class FeedService {
     });
     
     return new Promise((resolve, reject) => {
-      parser.parseString(sanitizedXml, (err: any, result: any) => {
+      parser.parseString(sanitizedXml, (err: Error | null, result: ParsedFeed) => {
         if (err) {
           console.error('XML parsing error:', err);
           reject(err);
         } else {
           this.processResult(result);
-          resolve(result as Feed);
+          resolve(result as unknown as Feed);
         }
       });
     });
   }
   
-  private processResult(result: any): void {
+  private processResult(result: ParsedFeed): void {
     // Ensure item is always an array
     if (result?.rss?.channel?.item && !Array.isArray(result.rss.channel.item)) {
       result.rss.channel.item = [result.rss.channel.item];
@@ -334,7 +340,7 @@ export class FeedService {
     
     // Process all pubDate strings in items
     if (Array.isArray(result?.rss?.channel?.item)) {
-      result.rss.channel.item = result.rss.channel.item.map((item: any) => {
+      result.rss.channel.item = result.rss.channel.item.map(item => {
         // Move content_encoded back to content:encoded if needed
         if (item.content_encoded !== undefined) {
           item['content:encoded'] = item.content_encoded;

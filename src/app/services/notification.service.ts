@@ -1,24 +1,32 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { SwPush } from '@angular/service-worker';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../environments/environment';
 import { Observable, from, of } from 'rxjs';
 import { catchError, map, tap } from 'rxjs';
 
+/** Push payload without a `notification` object */
+interface PushMessage {
+  title?: string;
+  body?: string;
+  icon?: string;
+  badge?: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
 export class NotificationService {
+  private swPush = inject(SwPush);
+  private http = inject(HttpClient);
+
   // Your VAPID public key - in a real app, this would be from your environment variables
   readonly VAPID_PUBLIC_KEY = 'BJ5IxJBWdeqFDJTvrZ4wNRu7UY2XigDXjgiUBYEYVXDudxhEs0ReOJRBcBHsPYgZ5dyV8VjyqzbQKS8V7bUAglk';
   
   // API endpoint for registering push subscriptions (would need to be implemented on your backend)
   private pushSubscriptionEndpoint = environment.apiUrl ? `${environment.apiUrl}/push-subscription` : null;
   
-  constructor(
-    private swPush: SwPush,
-    private http: HttpClient
-  ) { 
+  constructor() { 
     // Listen for push messages
     this.swPush.messages.subscribe(message => {
       console.log('Received push message', message);
@@ -76,7 +84,7 @@ export class NotificationService {
   }
 
   // Listen for push notification clicks
-  getNotificationClicks(): Observable<any> {
+  getNotificationClicks(): SwPush['notificationClicks'] {
     return this.swPush.notificationClicks;
   }
 
@@ -153,7 +161,7 @@ export class NotificationService {
   }
 
   // Show a notification from a push message
-  private showLocalNotification(data: any): void {
+  private showLocalNotification(data: PushMessage): void {
     const title = data.title || 'New Feed Entry';
     const options = {
       body: data.body || 'There is new content available',
